@@ -1,4 +1,5 @@
 from fastapi import APIRouter  , UploadFile , File , HTTPException
+from fastapi.concurrency import run_in_threadpool
 import shutil
 from pathlib import Path
 from fastapi import Depends
@@ -23,7 +24,7 @@ async def upload_file(file : UploadFile  = File(...) , injestionPipeline: Ingest
 	except Exception as e:
 		print(e)
 		raise HTTPException(status_code=400 ,detail="file cant be saved" )
-	return injestionPipeline.ingest(file_path=str(filePath))
+	return await run_in_threadpool( injestionPipeline.ingest , file_path=str(filePath))
 
 
 
